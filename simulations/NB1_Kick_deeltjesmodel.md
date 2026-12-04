@@ -76,9 +76,9 @@ Wat op zou kunnen vallen is dat de snelheid in een cel constant gehouden wordt (
 ```{exercise}
 Maak het tijdsinterval $dt$ groter en vergelijk de afgelegde weg in de tien seconde. Wat gebeurt er met de afgelegde weg als we $dt$ groter maken? Is dat logisch vanuit gezien de natuurkunde? En gezien de methode van discretisatie? Leg uit.
 ```
+## Antwoord ex 2
+De representatie van de afgelegde weg door Eulers methode zal verder afwijken als $dt$ groter wordt. Dit is logisch vanuit de natuurkunde omdat de stappen die gezet worden binnen het tijdsinterval minder worden en de verandering steeds minder continue wordt.
 
-
-<!-- Jouw antwoord hier  -->
 
 ```python
 %reset -f  #clears memory as we don't need it further down 
@@ -233,28 +233,44 @@ particle_array_2 = []
 
 for i in range(10):
     r_x = float(i+1)
-    random_v = np.random.randint(-5,5, dtype=int)
-    particle_array_2.append(ParticleClass(m=1.0, v=[random_v, 0], r=[r_x, 0.0],R=1.0))
+    random_v_x = np.random.randint(-5,5, dtype=int)
+    particle_array_2.append(ParticleClass(m=1.0, v=[random_v_x, 0.5], r=[r_x, 0.0],R=1.0))
 
 def update_all_positions(particle_array,dt):
     """update all postion in a particle array met tijdstap dt"""
     for particle, particle_object in enumerate(particle_array):
         particle_object.update_position(dt)
 
-update_all_positions(particle_array_2,1.0)
+# update_all_positions(particle_array_2,1.0)
 
-def update_plot():
+def plot():
     plt.figure()
+    plt.xlim(-10,20)
+    plt.ylim(-1,2)
+    color_list = np.array([
+    "#FF5733",
+    "#33FF57",
+    "#3357FF",
+    "#F1C40F",
+    "#9B59B6",
+    "#1ABC9C",
+    "#E74C3C",
+    "#3498DB",
+    "#E67E22",
+    "#2C3E50"
+])
+    i = 0
     for particle in particle_array_2:
-        plt.plot(particle.r[0],particle.r[1],'k.')
+        plt.plot(particle.r[0],particle.r[1],color=(color_list[i]),marker='.')
+        i += 1
+    update_all_positions(particle_array_2,1)
+    i = 0
+    for particle in particle_array_2:
+        plt.plot(particle.r[0],particle.r[1],color=(color_list[i]),marker='.')
+        i += 1
     plt.show()
 
-update_plot()
-```
-
-```python
-update_all_positions(particle_array_2,1.0)
-update_plot()
+plot()
 ```
 
 Onze simulaties worden snel “zwaar”. Er moeten veel berekeningen gedaan worden en dat kost nu eenmaal tijd. Nu is het wel zo dat sommige berekeningen meer tijd kosten dan anderen. Om te kijken of een stukje code geoptimaliseerd kan worden, moeten we een timer maken. Dat kan met onderstaande code:
@@ -275,6 +291,18 @@ eind = time.time()
 lengte_1 = eind - start
 
 print("Dit kostte ", lengte_1, "seconde!")
+
+start = time.time()
+
+array = np.array([])
+array = np.append(array,np.random.rand(1,int(1e5)))
+
+eind = time.time()
+lengte_2 = eind - start
+
+print("Dit kostte ", lengte_2, "seconde!")
+verschil = round(lengte_1 - lengte_2,2)
+print("Het verschil is ", verschil)
 ```
 
 Idealiter draaien we de bovenstaande code een aantal keer zodat we een goede schatting hebben van de rekentijd.
@@ -293,30 +321,9 @@ Met de MyST extentie in jupyterlab kun je gebruik maken van [eval](https://mystm
 ```
 
 ```{solution} ex-intro-3
-De runtime is {eval}`<naam variabele>` korter.
+De runtime is {eval}`verschil` seconde korter.
 ```
 
-```python
-import time
-import numpy as np
-
-start = time.time()
-
-array = np.array([])
-
-array = np.append(array,np.random.rand(1,int(1e5)))
-
-eind = time.time()
-lengte_2 = eind - start
-print
-
-print("Dit kostte ", lengte_2, "seconde!")
-```
-
-```python
-lengte = lengte_1 - lengte_2
-print(lengte)
-```
 
 ## Aan de slag met deeltjes
 Zoom je heel ver in, dan zie je deeltjes rond vliegen.
@@ -387,7 +394,7 @@ ax.set_xlabel("x")
 ax.set_ylabel("y")
 
 # Toon het deeltje als een rode stip
-dot, = ax.plot([], [], 'ro', markersize=10); # semicolon to suppress output
+dot, = ax.plot(particle.r[0], particle.r[1], 'ro', markersize=10); # semicolon to suppress output
 ```
 
 Bij het aanmaken van ons deeltje hebben we het deeltje een beginpositie en snelheid mee gegeven.
@@ -397,7 +404,7 @@ Met FuncAnimation wordt die animatie voor ons gedaan.
 ```python
 # Initialisieren van de functie voor de animatie
 def init():
-    dot.set_data([], [])
+    dot.set_data([particle.r[0]], [particle.r[1]])
     return dot,
 
 # Updaten van de functie voor elk frame
@@ -447,9 +454,12 @@ def init():
     return dot,
 
 # Update function for each frame
+# Doorlopende doos by changing the position
 def update(frame):
     particle.update_position()
     dot.set_data([particle.r[0]], [particle.r[1]])
+    if int(particle.r[0]+particle.R) > int(ax.set_xlim()[1]):
+        particle.r[0] = int(-10 - particle.R)
     return dot,
 
 # Create animation
@@ -471,12 +481,22 @@ Controleer je eigen antwoord door de functie hierboven even te vervangen door de
 ```
 
 ```python tags=["NB1_doorlopendedoos"]
-# doorlopende doos
+# Doorlopende doos by moving the frame
 def update(frame):
     particle.update_position()
     dot.set_data([particle.r[0]], [particle.r[1]])
-### YOUR CODE HERE ###
-    return dot,         
+    if particle.r[0] > ax.set_xlim()[1]:
+        i = int(particle.r[0] // 10)
+        ax.set_xlim((int(i*10),int((i+2)*10)))
+    return dot,
+
+# Doorlopende doos by changing the position
+def update(frame):
+    particle.update_position()
+    dot.set_data([particle.r[0]], [particle.r[1]])
+    if int(particle.r[0]+particle.R) > int(ax.set_xlim()[1]):
+        particle.r[0] = int(-10 - particle.R)
+    return dot,
 ```
 
 ```{exercise} Harde wanden
@@ -487,11 +507,14 @@ Test wederom je code door de vernieuwde functie hierboven te plakken.
 ```
 
 ```python tags=["NB1_hardewand"]
-# harde wanden
+# harde wanden by changing velocity
 def update(frame):
     particle.update_position()
     dot.set_data([particle.r[0]], [particle.r[1]])
-### YOUR CODE HERE ###
+    if particle.r[0] > ax.set_xlim()[1]:
+        particle.v[0] = -1*particle.v[0]
+    if particle.r[0] < ax.set_xlim()[0]:
+        particle.v[0] = -1*particle.v[0]
     return dot,
 ```
 
@@ -507,6 +530,7 @@ dt = 0.1         # time step
 num_steps = 500  # number of time steps
 
 ### YOUR CODE HERE ###
+particle = ParticleClass(m=1.0, v=[5.0, 3.0], r=[0.0, 0.0],R=1.0)  
 
 # Create the figure and axis
 fig, ax = plt.subplots()
@@ -530,6 +554,14 @@ def update(frame):
     particle.update_position()
     dot.set_data([particle.r[0]], [particle.r[1]])
     ### YOUR CODE HERE ###
+    if (particle.r[0] + particle.R) > ax.set_xlim()[1]:
+        particle.v[0] = -1*particle.v[0]
+    if (particle.r[0] - particle.R) < ax.set_xlim()[0]:
+        particle.v[0] = -1*particle.v[0]
+    if (particle.r[1] + particle.R) > ax.set_ylim()[1]:
+        particle.v[1] = -1*particle.v[1]
+    if (particle.r[1] - particle.R) < ax.set_ylim()[0]:
+        particle.v[1] = -1*particle.v[1]
     return dot,
 
 # Create animation
@@ -571,12 +603,27 @@ class ParticleClass:
 
 
 ```python
+# Maken van de class met versnelling
+class ParticleClass:
+    def __init__(self, m, v, r, R):
+        self.m = m                         # mass of the particle
+        self.v = np.array(v, dtype=float)  # velocity vector
+        self.r = np.array(r, dtype=float)  # position vector
+        self.R = R                         # radius of the particle
+
+    def update_position(self):
+        self.r += self.v * dt
+    
+    def update_velocity(self, a):
+        self.v += a*dt
 
 # Simulation parameters
 dt = 0.1         # time step
 num_steps = 500  # number of time steps
 particle = ParticleClass(m=1.0, v=[5.0, 0], r=[0.0, 0.0],R=1.0)  
 ### YOUR CODE HERE ###
+a = np.array([0,-9.81])
+
 # Create the figure and axis
 fig, ax = plt.subplots()
 ax.set_xlim(-10, 10)
