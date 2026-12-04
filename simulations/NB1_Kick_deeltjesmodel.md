@@ -645,7 +645,18 @@ def init():
 def update(frame):
     particle.update_velocity(a)
     particle.update_position()
-    
+    if (particle.r[0] + particle.R) > ax.set_xlim()[1]:
+        particle.v[0] = -1*particle.v[0]
+        particle.r[0] = ax.set_xlim()[1]-particle.R
+    if (particle.r[0] - particle.R) < ax.set_xlim()[0]:
+        particle.v[0] = -1*particle.v[0]
+        particle.r[0] = ax.set_xlim()[0]+particle.R
+    if (particle.r[1] + particle.R) > ax.set_ylim()[1]:
+        particle.v[1] = -1*particle.v[1]
+    if (particle.r[1] - particle.R) < ax.set_ylim()[0]:
+        particle.v[1] = -1*particle.v[1]
+        particle.r[1] = (ax.set_ylim()[0]+particle.R)+(abs(particle.r[1]-ax.set_ylim()[0]))
+
     dot.set_data([particle.r[0]], [particle.r[1]])
     ### YOUR CODE HERE ###
     return dot,
@@ -667,7 +678,7 @@ Herinner wat we in Q1 hebben gedaan bij de basics van een numerieke simulatie...
 ```
 
 ```{solution} ex-deeltjesmodel-6
-Jouw antwoord hier...
+de kinetische energie in de y righting is niet constant door de toegevoegde versnelling, in de x-richting wel omdat de a alleen in de negative y werkt
 ```
 
 Een optie om de simulatie te verbeteren is de tijdstap $\Delta t$ kleiner te maken, maar dan hebben we ook meer geduld meer nodig - het aantal berekeningen schaalt met $\frac{1}{\Delta t}$. Een tweede optie is een meer directe oplossing: We weten dat $a = \mathrm{const.}$ en daarom weten we ook de bewegingsvergelijking van het deeltje!
@@ -754,10 +765,14 @@ Maak de code hieronder voor twee deeltjes die bewegen in een afgesloten doos. Be
 dt = 0.1         # time step
 num_steps = 500  # number of time steps
 particleA = ParticleClass(m=1.0, v=[0, 0], r=[0.0, 0.0],R=1.0)  
+particleB = ParticleClass(m=1.0, v=[1, 0], r=[0.0, 0.0],R=1.0)  
 ### YOUR CODE HERE ###
 
-track_x = []
-track_y = []
+track_xA = []
+track_yA= []
+
+track_xB = []
+track_yB= []
 
 # Create the figure and axis
 fig, ax = plt.subplots()
@@ -767,7 +782,8 @@ ax.set_aspect('equal')
 ax.set_title("Particle Animation")
 ax.set_xlabel("x")
 ax.set_ylabel("y")
-track_line, = ax.plot([], [], 'r--', linewidth=1)  
+track_lineA, = ax.plot([], [], 'r--', linewidth=1) 
+track_lineB, = ax.plot([], [], 'b--', linewidth=1)  
 
 # Create the particle as a red dot
 dotA, = ax.plot([], [], 'ro', markersize=10)
@@ -785,9 +801,16 @@ def update(frame):
 
 ### YOUR CODE HERE ###
 
-    track_x.append(particleA.r[0])
-    track_y.append(particleA.r[1])
-    track_line.set_data(track_x, track_y)
+    particleB.update_position()
+    particleB.update_velocity(a)
+    
+    track_xA.append(particleA.r[0])
+    track_yA.append(particleA.r[1])
+    track_lineA.set_data(track_xA, track_yA)
+
+    track_xB.append(particleB.r[0])
+    track_yB.append(particleB.r[1])
+    track_lineB.set_data(track_xB, track_yB)
     
     dotA.set_data([particleA.r[0]], [particleA.r[1]])
     dotB.set_data([particleB.r[0]], [particleB.r[1]])
@@ -829,7 +852,7 @@ Nu je een beetje weet hoe een numeriek model werkt, hoe je boundaries kunt opgev
 ```
 
 ```{solution} ex-deeltjes_10
-Jouw antwoord.
+1. als d(r_1,r_2) = 2R
 ```
 
 ```python tags=["NB1_botsingsvoorwaarde"]
@@ -899,7 +922,7 @@ def update(frame):
 
     # botsing tussen de deeltjes onderling
     if particleA.collide_detection(particleB):
-        ### YOUR CODE HERE ###
+        
 
 
     # botsing met de wand
