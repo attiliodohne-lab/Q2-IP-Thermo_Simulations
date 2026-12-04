@@ -852,7 +852,10 @@ Nu je een beetje weet hoe een numeriek model werkt, hoe je boundaries kunt opgev
 ```
 
 ```{solution} ex-deeltjes_10
-1. als d(r_1,r_2) = 2R
+1. als $d(r_1,r_2) \le 2R$ dus algemeen $\sqrt{(\Delta x)^{2}+(\Delta y)^{2}} \le R_1 + R_2$ bijde kanten quadrateren geeft $(\Delta x)^{2}+(\Delta y)^{2} \le (R_1 + R_2)^{2}$
+2. Gedaan
+3. Gedaan
+4. Gedaan
 ```
 
 ```python tags=["NB1_botsingsvoorwaarde"]
@@ -870,7 +873,9 @@ class ParticleClass:
         self.r += self.v * dt  
 
     def collide_detection(self, other):
-        ### YOUR CODE HERE ###
+        dx = other.r[0] - self.r[0]
+        dy = other.r[1] - self.r[1]
+        rr = self.R + other.R
         return  dx**2+dy**2 < rr**2 
 ```
 
@@ -884,7 +889,6 @@ particleB = ParticleClass(m=1.0, v=[-1, 0], r=[0.0, 0.0],R=0.45)
 
 track_x = []
 track_y = []
-
 
 # Creer de plot
 
@@ -920,11 +924,11 @@ def update(frame):
     dotA.set_data([particleA.r[0]], [particleA.r[1]])
     dotB.set_data([particleB.r[0]], [particleB.r[1]])
 
-    # botsing tussen de deeltjes onderling
+    #botsing tussen de deeltjes onderling
     if particleA.collide_detection(particleB):
+        particleA.v = -particleA.v
+        particleB.v = -particleB.v
         
-
-
     # botsing met de wand
     if particleA.r[0]**2>100: 
         particleA.v[0] = -particleA.v[0]
@@ -1001,7 +1005,7 @@ Wat is de beperkende factor in ons script om het aantal botsingen als functie va
 ```
 
 ```{solution} ex-deeltjes-12
-Jouw antwoord
+De beperkte factor is dt
 ```
 
 
@@ -1021,13 +1025,14 @@ class ParticleClass:
         self.r += self.v * dt 
 
     def collide_detection(self, other):
-        return np.linalg.norm(self.r - other.r) <= (self.R + other.R)
+        '''Checks if there is an collision between (self,other) and returns boolean'''
+        return np.linalg.norm(self.r - other.r) <= (self.R + other.R) 
 
 # Simulation parameters
 dt = 0.1         # time step
 num_steps = 530  # number of time steps
 m1 = 1.0
-m2 = 1.0
+m2 = 50.0
 
 particleA = ParticleClass(m=m1, v=[0, 0], r=[-4.0, 0.0],R=0.45)  
 particleB = ParticleClass(m=m2, v=[-1, 0], r=[-2.0, 0.0],R=0.45)  
@@ -1077,14 +1082,16 @@ def update(frame):
         particleA.v = vA_new
         particleB.v = vB_new
         ### YOUR CODE HERE ###
-
+        counter += 1
 
     # wall collision detection and response
     if particleA.r[0]**2>100: # Check if particle is outside the bounds, np.abs could be used but is slower
         particleA.v[0] = -particleA.v[0]
         ### YOUR CODE HERE ###
+        counter += 1
     if particleA.r[1]**2>100: 
         particleA.v[1] = -particleA.v[1]
+        counter += 1
         ### YOUR CODE HERE ###
 
     dot.set_data([particleB.r[0]], [particleB.r[1]])
@@ -1097,7 +1104,7 @@ def update(frame):
     return dot, counter_text
 
 # Create animation
-ani = FuncAnimation(fig, update, frames=range(200), init_func=init, blit=True, interval=50)
+ani = FuncAnimation(fig, update, frames=range(280), init_func=init, blit=True, interval=50)
 
 # For Jupyter notebook:
 from IPython.display import HTML
@@ -1110,7 +1117,7 @@ Pas de bovenstaande code aan zodat $m_1 = 1$ en $m_2 = 50$. Run de code en geef 
 
 
 ```python tags=["NB1_eindantwoord"]
-#num_botsingen = ...
+#num_botsingen = 
 ### YOUR CODE HERE ###
 ```
 
